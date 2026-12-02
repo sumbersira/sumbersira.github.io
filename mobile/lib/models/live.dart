@@ -37,22 +37,50 @@ class CrowdInfo {
   final List<({String hour, int count})> forecast;
 }
 
-// Jawaban POST /chat. matched false = belum ada jawabannya; server mencatat pertanyaannya untuk admin.
-// source: "faq" = jawaban tulisan admin, "ai" = dijawab AI dari data resmi.
+// Jawaban POST /chat. matched false = diteruskan ke pengelola (server mencatatnya di Belum Terjawab).
+// source: "faq" = jawaban tulisan admin, "ai" = dijawab AI, "pengelola" = AI tidak tersedia dan FAQ tidak cocok.
 class ChatAnswer {
   const ChatAnswer({
     required this.answer,
     required this.matched,
     this.source = '',
+    this.questionId = '',
   });
 
   factory ChatAnswer.fromJson(Map<String, dynamic> j) => ChatAnswer(
     answer: j['answer'] as String? ?? '',
     matched: j['matched'] as bool? ?? false,
     source: j['source'] as String? ?? '',
+    questionId: j['questionId'] as String? ?? '',
   );
 
   final String answer;
+  // true = terjawab (AI atau FAQ); false = diteruskan ke pengelola.
   final bool matched;
+  // 'ai', 'faq', atau 'pengelola' (AI sedang tidak tersedia dan FAQ tidak cocok).
   final String source;
+  // Diisi bila pertanyaan diteruskan ke pengelola; dipakai untuk mengambil balasannya (GET /chat/answers).
+  final String questionId;
+}
+
+// Balasan pengelola untuk pertanyaan yang diteruskan chatbot (GET /chat/answers).
+class ChatReply {
+  const ChatReply({
+    required this.id,
+    required this.question,
+    required this.answer,
+    this.answeredAt,
+  });
+
+  factory ChatReply.fromJson(Map<String, dynamic> j) => ChatReply(
+    id: j['id'] as String? ?? '',
+    question: j['question'] as String? ?? '',
+    answer: j['answer'] as String? ?? '',
+    answeredAt: DateTime.tryParse(j['answeredAt'] as String? ?? ''),
+  );
+
+  final String id;
+  final String question;
+  final String answer;
+  final DateTime? answeredAt;
 }

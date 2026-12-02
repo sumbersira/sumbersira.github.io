@@ -50,7 +50,7 @@ Perintah lain:
 
 ### Menjalankan bersama backend
 
-Login admin, Wahana & Harga, tiket, Live Crowd, booking, pembayaran, ulasan, galeri, Insight, akun petugas, chat,
+Login admin, Wahana & Harga, tiket, Live Crowd, booking, pembayaran, ulasan, galeri, akun petugas, chat,
 dan AI Photo diambil dari backend, yaitu repo
 [SumberSira-backend](https://github.com/nibrasalghifary7/SumberSira-backend) (Express, Prisma, PostgreSQL di Neon).
 Aplikasi mobile memakai backend yang sama.
@@ -101,7 +101,7 @@ Web admin sudah responsif: di HP tabel berubah menjadi daftar kartu, jadi semua 
 dari layar kecil.
 
 Semua fitur butuh backend: login dan sesi admin, tiket, booking dan pembayaran, Live Crowd, ulasan, galeri,
-Insight, harga, akun petugas, chat, dan AI Photo. Kalau backend belum jalan, halaman admin menampilkan pesan
+harga, akun petugas, chat, dan AI Photo. Kalau backend belum jalan, halaman admin menampilkan pesan
 "tidak bisa memuat" dan aplikasi mobile menampilkan galat dengan tombol coba lagi. Wahana, jam booking, dan harga
 di mobile masih punya cadangan lokal supaya halaman itu tetap bisa dibuka.
 
@@ -135,28 +135,42 @@ Riwayat akan muncul setelah kamu membeli tiket atau booking dengan nomor WhatsAp
 
 | Layar | File | Isi |
 |---|---|---|
-| Splash | `screens/splash_screen.dart` | Foto bergerak di atas, lembar gelap berisi logo dengan riak air, garis loading, lanjut otomatis 3,2 detik |
-| Tentang | `screens/about_screen.dart` | Foto besar dengan panel kaca, carousel daya tarik, info jam buka, harga tiket, parkir, pembayaran |
-| Onboarding | `screens/onboarding_screen.dart` | 3 halaman yang bisa digeser (PageView), pindah sendiri tiap 3 detik (titik aktif terisi sebagai penanda waktu, berhenti di halaman terakhir), tombol Kembali/Lanjut, Lewati |
-| Beranda | `screens/home_tab.dart` | Header gelap dengan hero keramaian (angka persen besar), menu cepat AI Photo / Ulasan / Tentang, carousel foto (5 foto, teks berbeda), grafik batang jumlah pengunjung per jam |
-| Chatbot Tanya Sira | `widgets/floating_chat.dart`, `data/chat_controller.dart` | Gelembung kaca mengambang di Beranda, bisa digeser; diketuk membesar jadi panel chat. Pertanyaan cepat dari `GET /chat/quick-questions`; pesan dikirim ke `POST /chat` dan dijawab FAQ pengelola. Pertanyaan yang tidak cocok dicatat backend agar dijawab admin |
-| Tiket & Booking | `screens/tickets_tab.dart`, `widgets/booking_section.dart` | Tiga segmen: Tiket Masuk (beli tiket), Sewa & Wahana (jam dari `GET /booking-slots` dan daftar wahana dari `GET /rides`, dengan cadangan `assets/data/wahana.json` bila server mati, total dan Lanjut Booking mengambang), Riwayat (tiket dan invoice per nomor WhatsApp) |
-| Beli Tiket Masuk | `screens/ticket_form_screen.dart` | Jumlah pengunjung, jam datang, parkir, nama, WhatsApp (divalidasi), bayar QRIS (sheet) atau tunai |
-| E-Tiket (hasil input) | `screens/eticket_screen.dart` | QR tiket, status yang diperbarui dari server tiap beberapa detik, detail, kirim e-tiket ke WhatsApp |
-| Ringkasan Booking | `screens/checkout_screen.dart` | Ringkasan booking, nama, WhatsApp, pembayaran QRIS |
-| Bayar Booking QRIS | `screens/payment_screen.dart` | QR pembayaran dari backend, total, batas waktu 15 menit, cara bayar, tombol Saya Sudah Bayar (mode simulasi backend) |
-| Booking Berhasil & Invoice | `screens/invoice_screen.dart` | QR kode booking, rincian yang sudah dibayar, kirim invoice ke WhatsApp |
-| Galeri | `screens/gallery_tab.dart` | Foto dari `GET /gallery` (kiriman pengunjung yang disetujui admin): foto utama besar lalu grid 2 kolom, ketuk untuk melihat layar penuh dan zoom |
-| Ulasan & Rating | `screens/reviews_screen.dart` | Rata-rata bintang dari server, tulis ulasan (pilih bintang + validasi), ulasan terbaru |
-| AI Photo Studio | `screens/ai_photo_screen.dart`, `utils/photo_upload.dart` | Pilih foto dari galeri atau kamera, unggah ke `POST /ai-photo`, lalu tampilkan foto asli dan hasil perbaikan dari server berdampingan. Hasil bisa disimpan, dibagikan, atau dikirim ke Galeri Komunitas (menunggu persetujuan admin) |
-| Profil | `screens/profile_tab.dart` | Nomor WhatsApp tersimpan, pengingat jam sepi, info wisata, Google Maps |
+| Splash | `features/splash/view/splash_screen.dart` | Foto bergerak di atas, lembar gelap berisi logo dengan riak air, garis loading, lanjut otomatis 3,2 detik |
+| Tentang | `features/about/view/about_screen.dart` | Foto besar dengan panel kaca, carousel daya tarik, info jam buka, harga tiket, parkir, pembayaran |
+| Onboarding | `features/onboarding/view/onboarding_screen.dart` | 3 halaman yang bisa digeser (PageView), pindah sendiri tiap 3 detik (titik aktif terisi sebagai penanda waktu, berhenti di halaman terakhir), tombol Kembali/Lanjut, Lewati |
+| Beranda | `features/home/view/home_tab.dart` | Header gelap dengan hero keramaian (angka persen besar), menu cepat AI Photo / Ulasan / Tentang, carousel foto (5 foto, teks berbeda), grafik batang jumlah pengunjung per jam |
+| Chatbot Tanya Sira | `features/chat/view/floating_chat.dart`, `features/chat/viewmodel/chat_controller.dart` | Gelembung kaca mengambang di Beranda, bisa digeser; diketuk membesar jadi panel chat. Pertanyaan cepat dari `GET /chat/quick-questions`; pesan dikirim ke `POST /chat` dan dijawab AI (angka resmi dari data pengelola) atau FAQ. Bila AI tidak bisa menjawab atau jatahnya habis, pertanyaan diteruskan ke pengelola; balasannya diambil berkala dari `GET /chat/answers` dan muncul di chat dengan label Dijawab pengelola, plus titik di gelembung chat |
+| Tiket & Booking | `features/tickets/view/tickets_tab.dart`, `features/booking/view/booking_section.dart` | Tiga segmen: Tiket Masuk (beli tiket), Sewa & Wahana (jam dari `GET /booking-slots` dan daftar wahana dari `GET /rides`, dengan cadangan `assets/data/wahana.json` bila server mati, total dan Lanjut Booking mengambang), Riwayat (tiket dan invoice per nomor WhatsApp) |
+| Beli Tiket Masuk | `features/tickets/view/ticket_form_screen.dart` | Jumlah pengunjung, jam datang, parkir, nama, WhatsApp (divalidasi), bayar QRIS (sheet) atau tunai |
+| E-Tiket (hasil input) | `features/tickets/view/eticket_screen.dart` | QR tiket, status yang diperbarui dari server tiap beberapa detik, detail, kirim e-tiket ke WhatsApp |
+| Ringkasan Booking | `features/booking/view/checkout_screen.dart` | Ringkasan booking, nama, WhatsApp, pembayaran QRIS |
+| Bayar Booking QRIS | `features/booking/view/payment_screen.dart` | QR pembayaran dari backend, total, batas waktu 15 menit, cara bayar, tombol Saya Sudah Bayar (mode simulasi backend) |
+| Booking Berhasil & Invoice | `features/booking/view/invoice_screen.dart` | QR kode booking, rincian yang sudah dibayar, kirim invoice ke WhatsApp |
+| Galeri | `features/gallery/view/gallery_tab.dart` | Foto dari `GET /gallery` (kiriman pengunjung yang disetujui admin): foto utama besar lalu grid 2 kolom, ketuk untuk melihat layar penuh dan zoom |
+| Ulasan & Rating | `features/reviews/view/reviews_screen.dart` | Rata-rata bintang dari server, tulis ulasan (pilih bintang + validasi), ulasan terbaru |
+| AI Photo Studio | `features/ai_photo/view/ai_photo_screen.dart`, `utils/photo_upload.dart` | Pilih foto dari galeri atau kamera, unggah ke `POST /ai-photo`, lalu tampilkan foto asli dan hasil perbaikan dari server berdampingan. Hasil bisa disimpan, dibagikan, atau dikirim ke Galeri Komunitas (menunggu persetujuan admin) |
+| Profil | `features/profile/view/profile_tab.dart` | Nomor WhatsApp tersimpan, pengingat jam sepi, info wisata, Google Maps |
 
 Alur booking: Tiket & Booking segmen Sewa & Wahana (pilih jam dan item), Lanjut Booking, Ringkasan Booking, Bayar Booking QRIS, Saya Sudah Bayar,
 lalu Booking Berhasil & Invoice. Booking baru tersimpan setelah pembayaran.
 
-Struktur `mobile/lib`: `screens/` (layar), `widgets/` (komponen yang dipakai ulang: kaca Liquid Glass, tab bar dan bar mengambang, kartu konten,
-list inset grouped, header tab, logo bergerak, grafik per jam, chatbot mengambang, bagian booking, stepper), `models/` (Ticket, Booking, Review, Wahana, Galeri),
-`data/` (`AppState`, `CrowdState`, `ChatController`, dan `ApiClient` berbasis ChangeNotifier/Future), `theme/` (warna dan font),
+Struktur `mobile/lib` memakai **MVVM dengan Repository**, dikelompokkan per fitur di `features/<fitur>/`:
+
+```
+View        features/<fitur>/view/          Layar dan widget. Hanya menampilkan state dan meneruskan aksi pengguna.
+ViewModel   features/<fitur>/viewmodel/     State + logika layar (ChangeNotifier): ChatController, CrowdState, BookingController.
+            data/app_state.dart             ViewModel bersama: tiket, booking, tarif, ulasan, pengaturan.
+Repository  features/<fitur>/repository/    Satu-satunya pintu ViewModel/View ke data: chat, crowd, gallery, ai_photo,
+                                            booking (+ payment), tickets, reviews. Memanggil ApiClient, dan untuk chat
+                                            juga menyimpan id pertanyaan yang menunggu balasan pengelola di HP.
+Data        data/api_client.dart            Panggilan HTTP ke backend (backend yang membaca dan menulis database).
+Model       models/                         Bentuk data: Ticket, Booking, Review, Wahana, Galeri, Payment, ChatAnswer.
+```
+
+Alurnya View -> ViewModel -> Repository -> ApiClient -> backend Express -> database Neon PostgreSQL. View dan ViewModel tidak
+memanggil `ApiClient` langsung, jadi sumber data bisa diganti (mis. cache) cukup di repository.
+Folder lain: `widgets/` (komponen yang dipakai ulang: kaca Liquid Glass, tab bar dan bar mengambang, kartu konten, list inset grouped,
+header tab, logo bergerak, stepper), `theme/` (warna dan font),
 `utils/` (rute, format Rupiah dan nomor WhatsApp, validasi, unggah foto, pembuka tautan). Package: `google_fonts` (Fraunces, Inter), `cupertino_icons` (ikon gaya SF Symbols), `intl` (format Rupiah dan tanggal Indonesia), `qr_flutter` (kode QR),
 `shared_preferences` (menyimpan nomor WhatsApp terakhir, tanda onboarding, dan pengaturan pengingat), `image_picker` + `http` (AI Photo), `share_plus` (bagikan hasil foto), dan `url_launcher` (membuka Google Maps dan WhatsApp).
 Responsif: isi halaman bisa digulir, lebar maksimal 480 px di tengah untuk tablet/web, ukuran mengikuti layar lewat
@@ -168,22 +182,24 @@ Di kode, bagian yang memakai materi kuliah diberi komentar penanda, misalnya `//
 
 | Pertemuan | Materi | Dipakai di |
 |---|---|---|
-| P2 | `var`, `final`, `const`, class dan object, null safety (`?`, `??`) | `models/ticket.dart`, `data/dummy_data.dart`, `data/app_state.dart` |
+| P2 | `var`, `final`, `const`, class dan object, null safety (`?`, `??`) | `models/ticket.dart`, `data/app_state.dart` |
 | P3 | StatelessWidget, StatefulWidget, setState, Row, Column, Container, Padding, SizedBox, Stack, Positioned, Expanded, GridView | Semua layar, misalnya `home_tab.dart` (Stack untuk chatbot mengambang), `gallery_tab.dart` (GridView), `widgets/common.dart` |
 | P4 | ElevatedButton, TextField + InputDecoration, TextEditingController, DropdownButton, Slider, Switch, Checkbox, RadioButton, Image.asset, Image.network | `ticket_form_screen.dart` (Dropdown, Radio, Checkbox), `home_tab.dart` dan `gallery_tab.dart` (Image.asset), `ai_photo_screen.dart` (Image.network), `profile_tab.dart` (Switch) |
-| P5 | Navigator.push / pop, kirim data ke halaman lain, named route, navigasi tab | `main.dart` (routes + onGenerateRoute), `widgets/booking_section.dart` (kirim isi booking ke Checkout), `checkout_screen.dart` (kirim pesanan ke Bayar QRIS), `main_shell.dart` (tab bawah) |
+| P5 | Navigator.push / pop, kirim data ke halaman lain, named route, navigasi tab | `main.dart` (routes + onGenerateRoute), `features/booking/view/booking_section.dart` (kirim isi booking ke Checkout), `checkout_screen.dart` (kirim pesanan ke Bayar QRIS), `main_shell.dart` (tab bawah) |
 | P6 | Package dan plugin (google_fonts, intl, shared_preferences, url_launcher, qr_flutter), Form + TextFormField + validator | `utils/format.dart` (intl), `data/app_state.dart` (shared_preferences: nomor WhatsApp terakhir, onboarding, pengingat jam sepi), `utils/launcher.dart` (url_launcher: Maps dan WhatsApp), `payment_screen.dart` (qr_flutter), `ticket_form_screen.dart`, `checkout_screen.dart`, `tickets_tab.dart` (Form) |
 
 ## Fitur AI
 
-Hanya ada **dua** fitur AI. Grafik keramaian dan Insight di admin **bukan AI**: dihitung dari tiket yang discan petugas.
+Hanya ada **dua** fitur AI. Grafik keramaian di admin **bukan AI**: dihitung dari tiket yang discan petugas.
 
 **1. Chatbot Tanya Sira (aplikasi pengunjung).** Pertanyaan cepat diambil dari `GET /chat/quick-questions` dan
 **diatur admin** di halaman Chatbot & FAQ (tambah, kurangi, ubah; 1 sampai 6 tombol). Setiap pesan dikirim ke `POST /chat`:
-tombol cepat dijawab persis seperti FAQ buatan admin (tanpa AI); pertanyaan bebas dijawab AI (Google Gemini tier gratis) yang **hanya boleh memakai
-data resmi** dari database (harga, parkir, wahana, jam datang, keramaian, dan FAQ admin), tidak boleh mengarang. Bila datanya
-tidak ada, AI berkata belum tahu dan pertanyaan masuk ke daftar Belum Terjawab untuk dijawab admin lewat FAQ baru. Tanpa kunci
-AI (`AI_API_KEY` di backend, gratis dari aistudio.google.com), chatbot memakai pencocokan kata kunci FAQ. Status AI dan jatah harian tampil di halaman
+tombol cepat dijawab persis seperti FAQ buatan admin (tanpa AI); pertanyaan bebas dijawab AI (Google Gemini tier gratis). Angka dan aturan resmi (harga, parkir, wahana, jam datang,
+keramaian, pembayaran) **hanya dari data resmi** di database, tidak boleh mengarang; pertanyaan umum seputar Sumber Sira (lokasi,
+suasana, tips berkunjung, tempat sekitar) dijawab dari pengetahuan AI. Bila AI tidak bisa menjawab, atau jatah AI habis dan FAQ
+tidak cocok, pertanyaan **diteruskan ke pengelola**: pengunjung diberi tahu jawabannya butuh waktu, admin menjawab di Belum Terjawab
+(sekaligus jadi FAQ baru), lalu balasan muncul sendiri di chat aplikasi dengan label Dijawab pengelola. Tanpa kunci
+AI (`AI_API_KEY` di backend, gratis dari aistudio.google.com), chatbot memakai pencocokan kata kunci FAQ lalu meneruskan sisanya ke pengelola. Status AI dan jatah harian tampil di halaman
 Chatbot & FAQ.
 
 **2. AI Photo Studio (aplikasi pengunjung).** Foto dari galeri atau kamera diunggah ke `POST /ai-photo`. AI menilai
@@ -205,7 +221,7 @@ dibagikan, atau dikirim ke Galeri Komunitas untuk disetujui admin.
 | Halaman hasil input | Tabel ikut berubah setelah aksi | `eticket_screen.dart`, `invoice_screen.dart`, `tickets_tab.dart` |
 | Navigasi dan validasi | Sidebar, redirect login, validasi form | Named routes, tab bawah, validasi nama dan WhatsApp |
 | Data | Dari backend (tiket, booking, pembayaran, keramaian, chat, ulasan, galeri, wahana, harga, akun) | Dari backend (semua fitur; cadangan lokal hanya untuk wahana, jam, dan harga) |
-| AI | Admin mengatur FAQ dan tombol jawaban cepat serta memantau status chatbot AI; halaman Insight berbasis aturan (bukan AI) | Chatbot Tanya Sira dan AI Photo Studio (lihat bagian Fitur AI) |
+| AI | Admin mengatur FAQ dan tombol jawaban cepat serta memantau status chatbot AI | Chatbot Tanya Sira dan AI Photo Studio (lihat bagian Fitur AI) |
 
 ## Screenshot
 
@@ -248,7 +264,6 @@ Tangkapan layar di atas diambil dari aplikasi yang berjalan; desain acuannya ada
 | `/admin` | Dashboard Overview (kartu ringkasan, grafik batang pill beranimasi, ringkasan hari ini, booking masuk, heatmap keramaian seminggu, tiket online hari ini, wahana terpopuler, pendapatan 7 hari). Angka keramaian dan tiket dari tiket yang discan |
 | `/admin/booking` | Booking Sewa & Wahana (filter, cari lewat kotak cari di header, detail booking, konfirmasi/tolak) |
 | `/admin/tiket` | Tiket & Check-in: scan kode tiket di pintu masuk, daftar tiket hari ini, check-in dan keluar |
-| `/admin/insight` | Insight (berbasis aturan, bukan AI): rating dan sebaran ulasan, keramaian saat ini, jam terpadat, dan saran dari `GET /admin/insight`. Bagian lama yang datanya tidak disediakan backend (grafik per 30 menit, rincian tiket, pola 7 hari, pilih tanggal, unduh CSV) disembunyikan. Analisisnya aturan, bukan LLM |
 | `/admin/galeri` | Galeri & Konten (moderasi foto kiriman pengunjung dari backend, urut terbaru/terlama, tampilan grid atau daftar) |
 | `/admin/faq` | Chatbot & FAQ: kelola FAQ jawaban cepat, lihat pertanyaan pengunjung yang belum terjawab. Menjawab = membuat FAQ baru lalu menghapus pertanyaan itu |
 | `/admin/wahana` | Wahana & Harga (filter kategori, tambah, edit, hapus) dan harga tiket masuk, kapasitas, serta tarif parkir. Petugas hanya melihat; admin bisa mengubah |
@@ -296,7 +311,7 @@ akun itu (peran admin atau petugas).
 Cara mencoba:
 
 1. Buka `/admin/wahana` tanpa login: diarahkan ke login, setelah masuk kembali ke Wahana.
-2. Masuk sebagai Petugas: sidebar hanya 5 menu. Buka `/admin/insight` atau `/admin/staff` lewat alamat langsung: halaman 403.
+2. Masuk sebagai Petugas: sidebar hanya 4 menu (Dashboard, Booking, Tiket, Wahana & Harga). Buka `/admin/faq` atau `/admin/staff` lewat alamat langsung: halaman 403.
 3. Masih sebagai Petugas, tekan hapus atau edit di Wahana & Harga: server menolak dengan `403 FORBIDDEN`.
 4. Masuk sebagai Admin: semua menu terbuka dan harga bisa diubah.
 5. DevTools, tab Application, lalu Cookies: cookie `ss_admin_session` bertanda HttpOnly, Secure, SameSite Lax.
@@ -328,7 +343,7 @@ mobile/                Aplikasi pengunjung (Flutter), lihat bagian Aplikasi Mobi
 desain/                Aset gambar
   foto/                Foto asli Sumber Sira yang dipakai aplikasi (di-import lewat src/lib/foto.ts)
   screenshot/          Tangkapan layar aplikasi untuk README
-  HI-FI · Web Admin ·  Ekspor PNG 11 halaman web admin dari Figma (acuan tampilan, diekspor 1×)
+  HI-FI · Web Admin ·  Ekspor PNG 10 halaman web admin dari Figma (acuan tampilan, diekspor 1×)
 src/app/               Halaman (App Router). Tiap halaman punya folder components/ berisi section-nya,
                        page.tsx hanya menyusun section. Folder (nama) = route group, tidak mengubah alamat
   admin/login/         Halaman login admin, alamat /admin/login
@@ -341,7 +356,6 @@ src/app/               Halaman (App Router). Tiap halaman punya folder component
                        WahanaPopuler, PendapatanMingguan, LiveCrowdStat, TiketTerjualStat, Today
     booking/components/  BookingView (data + pilihan), StatBooking, DaftarBooking, DetailBooking
     tiket/components/    TiketView, StatTiket, ScanTiket, CheckinTerbaru, DaftarTiket
-    insight/components/  InsightView, StatInsight, SebaranRating, SaranInsight
     galeri/components/   GaleriView, StatGaleri, ToolbarGaleri, FotoGrid, FotoList, AiBadge, AksiFoto
     faq/components/      FaqView, StatFaq, AlurJawaban, DaftarFaq, BelumTerjawab, FormFaq
     wahana/components/   WahanaView, PesanAkses, StatWahana, DaftarWahana, FormWahana, PricingCard
@@ -388,7 +402,7 @@ src/lib/               Utilitas tanpa state
 
 - Ukuran mengikuti Figma: frame mobile **375 × 812** dan admin **1440 × 900**. PNG admin di `desain/` diekspor 1×
   (1 px di kode = 1 px di PNG); Chatbot & FAQ lebih tinggi karena memuat kartu Alur Jawaban dan Tombol Jawaban Cepat.
-  Ada 11 halaman, sama dengan menu web admin. Ukuran teks, jarak, dan kartu diukur dari PNG.
+  Ada 10 halaman: 8 menu web admin ditambah Login dan Akun & Sesi. Ukuran teks, jarak, dan kartu diukur dari PNG.
 - Tampilan mobile mengikuti gaya iOS 27 (Liquid Glass), hanya mode terang, dengan dua lapisan yang jelas:
   lapisan navigasi (tab bar, nav bar saat digulir, CTA mengambang, sheet) dari kaca, lapisan konten (kartu, list, foto, form) permukaan putih solid.
   Kaca terang = Putih 72% + blur + garis tepi Putih 50% + bayangan 0 8 24 Ink 10%; kaca gelap = Putih 12% + blur; CTA primer = Hijau Tua 85%.

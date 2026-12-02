@@ -1,4 +1,5 @@
 import type { AdminUnanswered } from "@/models/admin";
+import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
 type BelumTerjawabProps = {
   pending: AdminUnanswered[];
@@ -14,21 +15,23 @@ const waktu = (iso: string) => {
   return Number.isNaN(tanggal.getTime()) ? "-" : WAKTU.format(tanggal);
 };
 
-// Pertanyaan pengunjung yang belum cocok dengan FAQ mana pun. Dijawab dengan membuat FAQ baru.
+// Pertanyaan yang diteruskan Tanya Sira ke pengelola (AI tidak bisa menjawab atau jatahnya habis). Jawabannya
+// dikirim ke chat pengunjung dan disimpan sebagai FAQ baru.
 export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: BelumTerjawabProps) {
+  const hal = useHalaman(pending);
   return (
     <section className="flex flex-col rounded-3xl bg-gradient-to-b from-forest to-ink p-5 text-white">
       <div className="flex items-start justify-between gap-3 px-1">
         <div>
           <h2 className="text-lg font-semibold leading-tight">Belum Terjawab</h2>
-          <p className="mt-1.5 text-[13px] text-white/70">Pertanyaan pengunjung yang belum cocok dengan FAQ</p>
+          <p className="mt-1.5 text-[13px] text-white/70">Pertanyaan yang diteruskan Tanya Sira ke pengelola</p>
         </div>
         {pending.length > 0 && (
           <span className="shrink-0 rounded-full border border-white/12 bg-white/12 px-3 py-1.5 text-xs font-semibold leading-none">{pending.length} pertanyaan</span>
         )}
       </div>
       <ul className="mt-5 space-y-3">
-        {pending.map((p) => (
+        {hal.slice.map((p) => (
           <li key={p.id} className="rounded-2xl bg-white/[0.08] p-4 animate-fade-up">
             <p className="text-[15px] font-semibold leading-snug">{p.question}</p>
             <p className="mt-2 text-[13px] text-white/60">Masuk {waktu(p.createdAt)}</p>
@@ -48,7 +51,8 @@ export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: Be
           <li className="rounded-2xl bg-white/[0.08] p-4 text-sm text-white/80">{ready ? "Tidak ada pertanyaan yang menunggu. Semua sudah terjawab." : "Belum bisa dimuat."}</li>
         )}
       </ul>
-      <p className="mt-auto px-1 pt-6 text-[13px] text-white/60">Jawab dengan membuat FAQ baru; pertanyaan serupa berikutnya dijawab otomatis.</p>
+      <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} tone="gelap" />
+      <p className="mt-auto px-1 pt-6 text-[13px] text-white/60">Jawabanmu dikirim ke chat pengunjung yang bertanya dan disimpan sebagai FAQ, jadi pertanyaan serupa berikutnya terjawab otomatis.</p>
     </section>
   );
 }
